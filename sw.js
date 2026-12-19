@@ -1,5 +1,6 @@
-// Offline support. Bump VERSION whenever any file below changes so phones pick up the update.
-const VERSION = 'sofia-v1';
+// Offline support. The version comes from APP_VERSION in index.html (passed as ?v=...),
+// so bumping APP_VERSION makes phones install a fresh copy.
+const VERSION = 'sofia-v' + (new URL(location.href).searchParams.get('v') || '0');
 const FILES = [
   './',
   './index.html',

@@ -14,4 +14,4 @@ It runs as a single static page and works as a PWA: open it in your phone's brow
 - `manifest.webmanifest`, `sw.js`, `icons/` — home-screen / offline support
 - `fonts/` — Press Start 2P, licensed under the SIL Open Font License 1.1 (`fonts/OFL.txt`)
 
-When you change any file, bump `VERSION` in `sw.js` so installed copies update.
+When releasing a change, bump `APP_VERSION` in `index.html`. It is shown on the start screen and makes installed copies update.

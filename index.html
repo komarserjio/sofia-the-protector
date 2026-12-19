@@ -76,6 +76,7 @@ li{margin-bottom:6px}
 .go:active{box-shadow:inset 4px 4px 0 #b9550f,0 0 0 3px var(--edge)}
 .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 #endText{font-size:10px;line-height:2;margin:0 0 20px}
+.ver{font-size:8px;color:#9c7c5c;margin:16px 0 0}
 #banner{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:22px;color:#fff3d6;text-shadow:3px 3px 0 var(--edge),-2px -2px 0 var(--edge),2px -2px 0 var(--edge),-2px 2px 0 var(--edge);pointer-events:none;opacity:0;z-index:3}
 #banner.show{animation:ban 1.8s steps(12) forwards}
 @keyframes ban{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
@@ -127,6 +128,7 @@ li{margin-bottom:6px}
       </ul>
       <p class="sub" id="bestM"></p>
       <button class="go" id="bStart">START</button>
+      <p class="ver" id="ver"></p>
     </div>
   </div>
 
@@ -150,6 +152,9 @@ li{margin-bottom:6px}
 
 <script>
 {
+// App version: shown on the start screen and used by sw.js to refresh the offline copy.
+// Bump it for every release to GitHub.
+const APP_VERSION='1.1';
 const W=112,H=192,T=16,COLS=7,ROWS=10,CAT_COST=100,CAT_CD=4,UPG_COSTS=[80,140,220],BOMB_COST=60,BOMB_CD=8,BOMB_FUSE=2.5,BOMB_R=1.4*16;
 // Base cats are short-ranged, slow and weak; each cat can take ONE upgrade.
 const CAT_BASE={range:1.6*T,cool:1.5,dmg:.8};
@@ -660,6 +665,7 @@ $('bombCard').addEventListener('click',()=>{
   if(S.bcd>0){toast('Bomb recharging...');SND.no();return}
   setMode('bomb');toast('Tap the path to drop the bomb',2000);
 });
+$('ver').textContent='v'+APP_VERSION;
 const BEST_KEY='whiskerwall.best';
 function getBest(){try{return +localStorage.getItem(BEST_KEY)||0}catch(e){return 0}}
 function end(){
@@ -735,7 +741,7 @@ function start(d){
   syncUI();fit();requestAnimationFrame(frame);
 }
 // Offline / home-screen support (ignored where service workers aren't allowed)
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){try{navigator.serviceWorker.register('sw.js?v='+APP_VERSION).catch(()=>{})}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
