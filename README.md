@@ -34,7 +34,7 @@ The whole game is one static `index.html` (HTML + CSS + plain JavaScript). There
 
 - Stop the rats reaching the house. Waves never end; the run ends when the house's health reaches 0.
 - Tap grass to place a ginger cat. Cats automatically throw yarn balls at enemies in range.
-- Tap a cat to upgrade it. Each cat picks one path (range, speed or power) and can be upgraded 3 times.
+- Tap a cat to upgrade it: up to 3 upgrades per cat, mixing range, speed and power as you like.
 - Tap falling fish to collect them. Fish are the currency.
 - Drop bombs on the path. A bomb explodes after a short fuse and hurts everything nearby.
 - Tap a rat or mouse to see its name and health.
@@ -93,10 +93,9 @@ There is one defender type: the **ginger cat** (by design, there will be no othe
 
 Tap a cat to open the upgrade bar. It replaces the bottom bar.
 
-- **The first upgrade picks the path:** RANGE, SPEED or POWER. That choice is permanent for that cat.
-- After that, only that path's button is shown, labelled with the next level (for example "POWER 3"), next to "Power level 2/3".
-- **Max level 3.** At level 3 the bar just says "…level 3/3. Fully upgraded!".
-- **Costs rise:** level 1 = **80**, level 2 = **140**, level 3 = **220** fish. A full cat is 100 + 440 = 540 fish.
+- **Up to 3 upgrades per cat, mixed freely.** Each upgrade is RANGE, SPEED or POWER, for example power, power, range. All three buttons show until the cat has 3 upgrades. A button is labelled with that stat's next level once the stat has one (for example "POWER 2").
+- At 3 upgrades the bar says "Fully upgraded!" and lists them, for example "Power 2, Range 1".
+- **Costs rise with the cat's total upgrades, whatever the stat:** 1st = **80**, 2nd = **140**, 3rd = **220** fish. A full cat is 100 + 440 = 540 fish.
 
 | Path | Basic | Lv 1 | Lv 2 | Lv 3 |
 |---|---|---|---|---|
@@ -104,12 +103,14 @@ Tap a cat to open the upgrade bar. It replaces the bottom bar.
 | Speed (seconds between throws) | 1.5 | 0.9 | 0.65 | 0.45 |
 | Power (damage per hit) | 0.8 | 1.8 | 2.8 | 4.0 |
 
-Only the chosen stat changes. The other two stay at basic values.
+Each stat uses its own level: a power 2 + range 1 cat has damage 2.8, range 2.2 tiles and the basic 1.5 s between throws. Stats multiply (damage per pass = damage ÷ time between throws × path length in range), so mixing is worth considering.
+
+In code, `c.ups` lists the upgrades in the order bought, `c.lvl` is their count, and `c.up` is the cat's main path (most levels, first bought on a tie). `lvOf(c, path)` gives one stat's level. Older saved games with a single path are converted on load.
 
 **How upgraded cats look:**
-- a **coloured collar with a bell** (blue = range, yellow = speed, red = power);
-- **1–3 level dots** in that colour under the cat's paws;
-- yarn balls in the matching colour (power yarn is a bigger red ball).
+- a **coloured collar with a bell** in the main path's colour (blue = range, yellow = speed, red = power);
+- **one dot per upgrade** under the cat's paws, each in its own stat's colour, in the order bought;
+- yarn balls in the main path's colour (power yarn is a bigger red ball).
 
 Upgraded cats keep the normal black outline. A coloured outline was tried and replaced by the dots.
 
@@ -269,7 +270,7 @@ Everything is in `index.html`. The `<style>` comes first, then the markup (heade
 
 **State.** All game state is one plain-JSON object `S`, so it can be snapshotted:
 - `phase`, `hp`, `fish`, `score`, `wave`, `seed`;
-- `cats[]` with `c, r, x, y, cool, up, lvl`;
+- `cats[]` with `c, r, x, y, cool, ups, up, lvl`;
 - `en[]` with `id, b` (breed index), `hp, max, spd, gold, pts, dmg, d` (distance along the path), `x, y`;
 - `shots[]`, `bombs[]`, `drops[]`, `fx[]`;
 - `queue[]` (the spawn schedule `{t, b}`);
@@ -299,7 +300,7 @@ Everything is in `index.html`. The `<style>` comes first, then the markup (heade
 - The single source of truth is **`APP_VERSION` in `index.html`**. It is shown on the start screen as "vX.Y".
 - It is passed to the worker as `sw.js?v=X.Y`, and the worker names its cache `sofia-vX.Y`. A new version therefore installs a new worker, which deletes old caches.
 - **Bump `APP_VERSION` for every release to GitHub.**
-- **Release history:** v1 = first public release; v1.1 = version label; v1.2 = enemy info panel.
+- **Release history:** v1 = first public release; v1.1 = version label; v1.2 = enemy info panel; v1.3 = mixed upgrades (up to 3 per cat) and a fix for rare broken random paths.
 - GitHub Pages sends `Cache-Control: max-age=600`, so a phone may keep showing the previous version for up to 10 minutes after a release. Closing the app fully and reopening fixes it after that.
 - The service worker only registers on `https:` or `localhost`. Inside the Claude artifact it is not allowed and is silently skipped.
 
@@ -323,7 +324,7 @@ Everything is in `index.html`. The `<style>` comes first, then the markup (heade
   For gameplay tests, expose `S` temporarily in a test copy, for example `window.__dbg={get S(){return S},spawn,makeWave}`. Never commit that hook.
 - **Design rules the owner has set:**
   - only one defender type (ginger cat);
-  - each cat has one upgrade path, max 3 levels, rising costs;
+  - each cat gets at most 3 upgrades in total, mixed freely between range, speed and power, with rising costs;
   - upgrade level is shown with dots, not outlines;
   - the start screen stays short (essentials only, bullet points, no prices);
   - small version label on the start screen;
@@ -339,7 +340,7 @@ The prototype grew in roughly this order:
 2. Harder balance: cats got shorter range, cost twice as much, and enemies got more health.
 3. A random path every round.
 4. Endless waves with many breeds (colours, eye colours, sizes, speeds) and points.
-5. Weaker basic cats with one-time upgrades, later extended to three levels along a single path.
+5. Weaker basic cats with one-time upgrades, later extended to three levels along a single path, and then to 3 freely mixed upgrades.
 6. The board was made to fill the screen.
 7. Renamed to **Sofia the Protector** (spelled with an F).
 8. Bombs replaced the "SOON" second-cat placeholder.
